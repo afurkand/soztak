@@ -1,0 +1,46 @@
+@page "/contracts"
+@inject ContractsClient ContractsClient
+
+<h2>Sözleşmeler</h2>
+
+@if (_isLoading)
+{
+    <p>Yükleniyor...</p>
+}
+else if (_contracts.Count == 0)
+{
+    <p>Henüz kayıtlı sözleşme bulunmuyor.</p>
+}
+else
+{
+    <div class="table">
+        <div class="table-row table-header">
+            <span>Başlık</span>
+            <span>Karşı Taraf</span>
+            <span>Durum</span>
+            <span>Başlangıç</span>
+            <span>Bitiş</span>
+        </div>
+        @foreach (var contract in _contracts)
+        {
+            <div class="table-row">
+                <span>@contract.Title</span>
+                <span>@contract.Counterparty</span>
+                <span>@contract.Status</span>
+                <span>@contract.StartDate.ToString("dd.MM.yyyy")</span>
+                <span>@(contract.EndDate?.ToString("dd.MM.yyyy") ?? "-")</span>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private bool _isLoading = true;
+    private IReadOnlyCollection<ContractViewModel> _contracts = Array.Empty<ContractViewModel>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _contracts = await ContractsClient.GetContractsAsync();
+        _isLoading = false;
+    }
+}
